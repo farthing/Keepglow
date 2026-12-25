@@ -124,6 +124,7 @@ local function Build()
     local y = -292 - math.max(1, rows) * 22
     Title("Timer rings", y)
     Tick("Draw rings round the buttons", 16, y - 22, function() return ns.DB().rings end, function(on) ns.DB().rings = on end)
+    Tick("Flash when a cooldown ends", 210, y - 22, function() return ns.DB().flash end, function(on) ns.DB().flash = on end)
     for index, kind in ipairs(Rings.KINDS) do
         local check = Tick(kind[2], index % 2 == 1 and 16 or 210, y - 46 - math.floor((index - 1) / 2) * 22,
             function() return ns.DB().ring[kind[1]] end, function(on) ns.DB().ring[kind[1]] = on end)

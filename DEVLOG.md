@@ -1,6 +1,10 @@
 # Keepglow devlog
 
 ## RESUME HERE
+0.3.0 (2026-12-26): the cooldown flash (Glow.Flash, Engine's Watch). The owner missed the one Bartender showed. Forever's
+ActionButtonTemplate has drawBling="false" and LibActionButton leaves it so. Not simply switched on: it might flash after every
+global cooldown (not checked). Spells only, not items. Offline tests only. No new files: /reload is enough.
+
 0.2.0 (2026-12-26): the minimap button (Minimap.lua, KeepBug's adapted; right click = light the bars, my choice). Offline
 tests only; a new file, so the game needs a full restart. Keepglow only: KeepUI has its own button.
 

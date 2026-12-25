@@ -102,6 +102,58 @@ local function DrawRing(button, id, casting, from, length)
     Rings.Hide(button)
 end
 
+-- A flash when a spell's own cooldown ends. The time left is hidden in a fight, so a Cooldown
+-- frame nobody sees (one per button) is given the game's duration object, without the short
+-- cooldown every spell shares, and the game says when it is done.
+local watched = {} -- button -> { id, cooling, flashed, clock }
+
+local function Ready(button, state)
+    state.cooling = false
+    state.flashed = GetTime()
+    state.clock:Clear()
+    if Engine.running and ns.DB().flash then Glow.Flash(button) end
+end
+
+local function Watch(button, id)
+    local state = watched[button]
+    if not id or not ns.DB().flash then
+        if state and state.id then
+            state.id, state.cooling = nil, false
+            state.clock:Clear()
+        end
+        return
+    end
+    if not state then
+        local clock = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
+        clock:SetAllPoints(button)
+        clock:SetDrawSwipe(false)
+        clock:SetDrawEdge(false)
+        clock:SetDrawBling(false)
+        clock:SetHideCountdownNumbers(true)
+        clock.noCooldownCount = true
+        state = { clock = clock, cooling = false, flashed = 0 }
+        watched[button] = state
+        clock:SetScript("OnCooldownDone", function()
+            if state.cooling then Ready(button, state) end
+        end)
+    end
+    if state.id ~= id then -- (another spell on this button: the old one's end is no news here)
+        state.id, state.cooling = id, false
+        state.clock:Clear()
+    end
+    local info = ns.Ask(C_Spell.GetSpellCooldown, id)
+    local active = type(info) == "table" and info.isActive == true
+    if active and info.isOnGCD ~= true then
+        -- (for a moment after the end the game may still say it runs: not a second time)
+        if not state.cooling and GetTime() - state.flashed < 1 then return end
+        local object = ns.Ask(C_Spell.GetSpellCooldownDuration, id, true)
+        state.cooling = true
+        if object then pcall(state.clock.SetCooldownFromDurationObject, state.clock, object) end
+    elseif not active and state.cooling then
+        Ready(button, state) -- (ended early: something reset it)
+    end
+end
+
 local testing = 0
 local wake = 0
 
@@ -119,6 +171,7 @@ function Engine.Update()
         else
             Glow.Hide(button)
         end
+        Watch(button, id)
         if id then DrawRing(button, id, casting, from, length) else Rings.Hide(button) end
     end
     local wait = Timers.NextEnd()
@@ -142,6 +195,11 @@ end
 function Engine.Test(seconds)
     testing = GetTime() + (seconds or 8)
     Engine.Update()
+    if Engine.running and ns.DB().flash then
+        for _, button in ipairs(ns.Buttons()) do
+            if ns.ButtonSpell(button) then Glow.Flash(button) end
+        end
+    end
     C_Timer.After((seconds or 8) + 0.05, Engine.Queue)
 end
 
@@ -210,6 +268,8 @@ function Engine.Stop()
     if lib and lib.UnregisterCallback then lib.UnregisterCallback(Engine, "OnButtonUpdate") end
     for _, button in ipairs(ns.Buttons()) do
         Glow.Hide(button)
+        Glow.StopFlash(button)
         Rings.Hide(button)
+        Watch(button, nil)
     end
 end

@@ -187,6 +187,61 @@ end
 
 function Glow.IsLit(button) return lit[button] ~= nil end
 
+-- One short flash: the icon lights up and a star bursts from it, for a spell that is ready again.
+-- (The game's own cooldown flash looks much like it, and is switched off on Forever's action
+-- buttons: drawBling="false" in ActionButtonTemplate.xml. The star is that flash's picture.)
+local flashes = {}
+local function MakeFlash(button)
+    local frame = CreateFrame("Frame", nil, button)
+    frame:SetAllPoints(button)
+    frame:Hide()
+    local light = frame:CreateTexture(nil, "ARTWORK")
+    light:SetTexture(WHITE)
+    light:SetBlendMode("ADD")
+    light:SetAllPoints()
+    light:SetAlpha(0)
+    local star = frame:CreateTexture(nil, "OVERLAY")
+    star:SetTexture("Interface\\Cooldown\\star4")
+    star:SetBlendMode("ADD")
+    star:SetPoint("CENTER")
+    star:SetAlpha(0)
+    local group = frame:CreateAnimationGroup()
+    local function Fade(texture, from, seconds)
+        local fade = group:CreateAnimation("Alpha")
+        fade:SetTarget(texture)
+        fade:SetFromAlpha(from)
+        fade:SetToAlpha(0)
+        fade:SetDuration(seconds)
+        fade:SetSmoothing("OUT")
+    end
+    Fade(light, 0.75, 0.35)
+    Fade(star, 1, 0.6)
+    local grow = group:CreateAnimation("Scale")
+    grow:SetTarget(star)
+    grow:SetScaleFrom(0.5, 0.5)
+    grow:SetScaleTo(1.5, 1.5)
+    grow:SetDuration(0.6)
+    grow:SetSmoothing("OUT")
+    group:SetScript("OnFinished", function() frame:Hide() end)
+    frame:SetScript("OnHide", function() group:Stop() end)
+    frame.star, frame.group = star, group
+    flashes[button] = frame
+    return frame
+end
+
+function Glow.Flash(button)
+    if not button:IsVisible() then return end
+    local frame = flashes[button] or MakeFlash(button)
+    frame:SetFrameLevel(button:GetFrameLevel() + 9)
+    frame.star:SetSize(button:GetWidth() * 1.4, button:GetHeight() * 1.4)
+    frame.group:Stop()
+    frame:Show()
+    frame.group:Play()
+end
+
+function Glow.Flashing(button) return flashes[button] and flashes[button]:IsShown() or false end
+function Glow.StopFlash(button) if flashes[button] then flashes[button]:Hide() end end
+
 -- After a change in the settings: what is lit is drawn anew
 function Glow.Refresh()
     local again = {}
