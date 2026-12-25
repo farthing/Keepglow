@@ -3,6 +3,7 @@ local T = {}
 local SECRET = setmetatable({}, { __eq = function() error("compared a secret") end, __lt = function() error("compared a secret") end })
 local names = { [24275] = "Hammer of Wrath", [24274] = "Hammer of Wrath", [879] = "Exorcism", [635] = "Holy Light", [999001] = "Hammer of Wrath",
     [853] = "Hammer of Justice", [20154] = "Seal of Righteousness", [20375] = "Seal of Command", [20271] = "Judgement", [437063] = "Infusion of Light", [133] = "Fireball" }
+local containers
 local usable, noMana, cooling, castTime, auras, creature, hidden, target, casting
 
 local function Button(index, id)
@@ -44,6 +45,32 @@ function T.before()
         if hidden then error("Auras cannot be accessed when secret") end
         return auras[unit][index]
     end }
+    -- An aura container: counts the player's buffs as the game does, hidden or not
+    local plain = CreateFrame
+    containers = {}
+    CreateFrame = function(kind, ...)
+        local frame = plain(kind, ...)
+        if kind == "AuraContainer" then
+            containers[#containers + 1] = frame
+            function frame:SetUnit(unit) self.unit = unit end
+            function frame:SetEnabled(on) self.enabled = on end
+            function frame:AddAuraSlot(key, filter, options)
+                self.filter, self.which = filter, options.candidateFilters.includeSpellIDs
+                local aura = plain("AuraButton", nil, self)
+                aura.shown = false
+                function aura:SetApplicationBar(bar, how) self.bar, self.how = bar, how end
+                function aura:AddAuraAssignedAnimation(group) self.group = group end
+                options.initializeFrame(aura)
+                self.aura = aura
+            end
+            function frame:Count(id, count)
+                local has = self.unit == "player" and self.enabled and self.which[id] and count > 0
+                self.aura.shown = has and true or false
+                self.aura.bar.shown = (has and count or 0) >= self.aura.how.minApplications
+            end
+        end
+        return frame
+    end
     C_AddOns = C_AddOns or { IsAddOnLoaded = function() return false end }
 end
 
@@ -128,6 +155,69 @@ function T.run(ns)
     Stub.advance(0.5)
     eq(Rings.Kind(seal2), nil, "Judgement uses the seal up")
     Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", SECRET) Look()
+
+    -- Seal stacks: at three echoes of one seal the others light, counted by the game itself
+    local function Stacks(id, count) for _, container in ipairs(containers) do container:Count(id, count) end end
+    local function Lights(button)
+        for _, container in ipairs(containers) do
+            if container.parent.button == button and container.aura.bar:IsVisible() then return true end
+        end
+        return false
+    end
+    local RIGHT, COMMAND = 1311704, 1311703
+    usable[20154], usable[20375] = true, true
+    Timers.buffs = {}
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20375) Look()
+    check(hidden, "(in a fight)")
+    Stacks(COMMAND, 2)
+    check(not Lights(seal), "two stacks: dark")
+    Stacks(COMMAND, 3)
+    check(Lights(seal), "three stacks of Command: Righteousness lights")
+    check(not Lights(seal2), "Command doesn't")
+    check(not Glow.IsLit(seal), "and Keepglow's own glow has no part in it")
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20154) Look()
+    check(not Lights(seal), "once Righteousness is on, it is dark again")
+    check(not Lights(seal2), "Command is still left out: the stacks are its own")
+    Stacks(COMMAND, 0) Stacks(RIGHT, 3)
+    check(Lights(seal2) and not Lights(seal), "and the other way round")
+    KeepglowDB.off["Seal stacks"] = true
+    Engine.Update()
+    check(not Lights(seal2), "switched off: dark")
+    KeepglowDB.off["Seal stacks"] = nil
+    seal2.spell = 133
+    Engine.Update()
+    check(not Lights(seal2), "another spell on the button: dark")
+    seal2.spell = 21082 -- (the Crusader's leaves no echo, but spends the others')
+    usable[21082] = true
+    Engine.Update()
+    Stacks(RIGHT, 3)
+    check(Lights(seal2), "the Crusader's seal lights too")
+    usable[21082] = false
+    Engine.Update()
+    check(not Lights(seal2), "not when it can't be cast")
+    seal2.spell = 20375
+    Engine.Update()
+    for _, container in ipairs(containers) do
+        check(container.aura.mouse == false, "the game's aura button lets clicks through")
+        check(container.aura.group ~= nil, "the game starts the breathing")
+    end
+    local halo = containers[1].parent.halo
+    halo.vertex = nil
+    function halo:SetVertexColor(r, g, b) self.vertex = r end
+    KeepglowDB.color = "red"
+    Glow.Refresh() Engine.Update()
+    check(halo.vertex == nil, "a new colour waits while the fight lasts")
+    hidden = false
+    Timers.buffs = {}
+    Engine.Update()
+    check(halo.vertex == 1, "and comes after it")
+    hidden = true
+    KeepglowDB.color = "gold"
+    check(Glow.stackProblem == nil, "nothing went wrong making them")
+    check(ns.RULES and ns.RuleFor(1311649).echoOf[1311649] == 1311701, "Fury's first ranks are known")
+    Stacks(RIGHT, 0)
+    usable[20154], usable[20375] = nil, nil
+    Engine.Update()
 
     -- A debuff that opens the fight: the lists are still open when it is cast, and don't have it
     hidden = false

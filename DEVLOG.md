@@ -1,6 +1,17 @@
 # Keepglow devlog
 
 ## RESUME HERE
+0.4.0 (2026-12-26): seal stacks (Rules "Seal stacks", Glow.Stacks, Engine's WatchStacks). Offline tests only, NOT seen in the game.
+- Talent Unsealed Wrath 1310735: each melee hit stores an echo of the active seal ON THE PLAYER, 15 s, up to 3; a hit with
+  another seal spends them. Echo IDs, read from the game's own Cache\ADB\enUS\DBCache.bin (names with their record IDs; no web
+  page had them): Fury 1311701, Command 1311703, Righteousness 1311704, Justice 1311705, Light 1328198, Wisdom 1328206.
+- In a fight: an AuraContainer slot per button with those IDs (minus the seal's own), and a status bar given to the game with
+  SetApplicationBar(minApplications = 3). The game shows the bar, our halo is its child. We never know whether it is lit.
+- Nothing under the aura button may be touched while auras are hidden: so no OnShow script (the flip book styles need one),
+  only the soft halo, breathing started by AddAuraAssignedAnimation. If the halo shows but doesn't breathe, look there first.
+- Not sure: whether an echo at 3 lights when it should in a fight; whether two echoes can be up at once (one slot shows one).
+- /keepglow report says which seal buttons are watching, and why if the container couldn't be made.
+
 0.3.0 (2026-12-26): the cooldown flash (Glow.Flash, Engine's Watch). The owner missed the one Bartender showed. Forever's
 ActionButtonTemplate has drawBling="false" and LibActionButton leaves it so. Not simply switched on: it might flash after every
 global cooldown (not checked). Spells only, not items. Offline tests only. No new files: /reload is enough.

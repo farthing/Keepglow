@@ -80,12 +80,22 @@ end
 -- Should this button glow?
 function Engine.Lit(id, slot)
     local rule = ns.RuleFor(id)
-    if not rule or ns.DB().off[rule.key] then return false end
+    if not rule or rule.echoes or ns.DB().off[rule.key] then return false end
     -- (should the game ever light it by itself, Bartender draws that)
     if C_SpellActivationOverlay and ns.Ask(C_SpellActivationOverlay.IsSpellOverlayed, id) then return false end
     local up
     if rule.buff then up = ProcUp(rule, id) else up = not rule.undead or OnUndead() end
     return up and Usable(id, slot) and not CoolingDown(id) or false
+end
+
+-- A seal's button is lit by the game while another seal's echo is at full stacks (Glow.Stacks).
+-- Not the seal you already have on, nor one you can't cast now.
+local function WatchStacks(button, id, slot)
+    local rule = id and ns.RuleFor(id)
+    if not rule or not rule.echoes then return Glow.Stacks(button) end
+    local on = ns.DB().glow and not ns.DB().off[rule.key] and not Timers.Buff(id) and Usable(id, slot) and not CoolingDown(id)
+    if not on then return Glow.Stacks(button) end
+    Glow.Stacks(button, rule, rule.echoOf[id] or false)
 end
 
 -- Which ring a button gets: your cast, then a debuff, a buff, a cooldown
@@ -172,6 +182,7 @@ function Engine.Update()
             Glow.Hide(button)
         end
         Watch(button, id)
+        WatchStacks(button, id, slot)
         if id then DrawRing(button, id, casting, from, length) else Rings.Hide(button) end
     end
     local wait = Timers.NextEnd()
@@ -213,11 +224,14 @@ function Engine.Report()
             listed = listed + 1
             local usable, noMana = ns.Ask(C_Spell.IsSpellUsable, id)
             ns.Say(string.format("%s: %s (%d), usable %s, no mana %s, glow %s, ring %s", button:GetName(), rule.key, id,
-                tostring(usable), tostring(noMana), tostring(Engine.Lit(id, slot)), tostring(Rings.Kind(button))))
+                tostring(usable), tostring(noMana),
+                rule.echoes and (Glow.Watching(button) and "at 3 stacks of another seal" or "off") or tostring(Engine.Lit(id, slot)),
+                tostring(Rings.Kind(button))))
         end
     end
     ns.Say(string.format("%d buttons, %d with an ability that can glow. Buffs hidden now: %s",
         #buttons, listed, tostring(Timers.Hidden())))
+    if Glow.stackProblem then ns.Say("the stack glow couldn't be made: " .. Glow.stackProblem) end
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -269,6 +283,7 @@ function Engine.Stop()
     for _, button in ipairs(ns.Buttons()) do
         Glow.Hide(button)
         Glow.StopFlash(button)
+        Glow.Stacks(button)
         Rings.Hide(button)
         Watch(button, nil)
     end

@@ -113,7 +113,7 @@ local function Build()
 
     Title("Your class's abilities", -258)
     for index, rule in ipairs(rules) do
-        local label = ns.SpellName(rule.buff and rule.buff[1] or rule.spells[1]) or rule.key
+        local label = rule.label or ns.SpellName(rule.buff and rule.buff[1] or rule.spells[1]) or rule.key
         Tick(label, index % 2 == 1 and 16 or 210, -280 - math.floor((index - 1) / 2) * 22,
             function() return not ns.DB().off[rule.key] end, function(on) ns.DB().off[rule.key] = not on or nil end)
     end

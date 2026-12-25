@@ -8,6 +8,9 @@
 --             cast    the spell's own cast time, as a share of its longest seen: a proc that
 --                     shortens the cast shows there
 --             or the game's Cooldown Manager, when you track the buff in it
+--   echoes  a paladin's seals (Unsealed Wrath): each melee hit stores an echo of your seal, on you,
+--             up to three, and a hit with another seal spends them. At three the other seals
+--             light. The game itself counts them, in a fight too: Glow.Stacks
 -- The buffs, their IDs and the cast time idea come from Tylesser - Proc Glow (MIT, see CREDITS.md).
 local _, ns = ...
 
@@ -20,6 +23,15 @@ ns.RULES = {
     { key = "Holy Wrath", class = "PALADIN", undead = true, spells = { 2812, 10318 } },
     { key = "Infusion of Light", class = "PALADIN", buff = { 437063 }, cast = 0.65,
         spells = { 635, 639, 647, 1026, 1042, 3472, 10328, 10329, 25292 } },
+    -- (each echo's ID, and the seals that leave it; the Crusader's leaves none. IDs from the game's own data)
+    { key = "Seal stacks", label = "Other seals at 3 stacks", class = "PALADIN", stacks = 3, echoes = {
+        [1311704] = { 20154, 20287, 20288, 20289, 20290, 20291, 20292, 20293, 21084 }, -- Righteousness
+        [1311703] = { 20375, 20915, 20918, 20919, 20920 },                             -- Command
+        [1311701] = { 1311649, 1311656, 20163, 20419, 20421, 20422, 20423 },           -- Fury
+        [1311705] = { 20164 },                                                         -- Justice
+        [1328198] = { 20165, 20347, 20348, 20349 },                                    -- Light
+        [1328206] = { 20166, 20356, 20357 },                                           -- Wisdom
+    }, spells = { 21082, 20162, 20305, 20306, 20307, 20308 } },                        -- the Crusader
     { key = "Riposte", class = "ROGUE", use = true, spells = { 14251 } },
     { key = "Counterattack", class = "HUNTER", use = true, spells = { 19306, 20909, 20910 } },
     { key = "Mongoose Bite", class = "HUNTER", use = true, spells = { 1495, 14269, 14270, 14271 } },
@@ -41,6 +53,12 @@ ns.RULES = {
 local bySpell = {}
 for _, rule in ipairs(ns.RULES) do
     for _, id in ipairs(rule.spells) do bySpell[id] = rule end
+    if rule.echoes then
+        rule.echoOf = {} -- seal -> its echo
+        for echo, seals in pairs(rule.echoes) do
+            for _, id in ipairs(seals) do bySpell[id], rule.echoOf[id] = rule, echo end
+        end
+    end
 end
 
 -- The rule for a spell: by its ID, else by its name (a rank these lists don't know). Only a

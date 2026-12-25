@@ -3,7 +3,7 @@
 ## Notes: Makes Bartender4's buttons glow when an ability can be used (Execute, Hammer of Wrath, Overpower) or a proc is up, and draws timer rings round them. /keepglow
 ## Author: farthing
 ## X-License: MIT
-## Version: 0.3.0
+## Version: 0.4.0
 ## IconTexture: Interface\AddOns\Keepglow\Media\Icon
 ## Category: Action Bars
 ## Dependencies: Bartender4
