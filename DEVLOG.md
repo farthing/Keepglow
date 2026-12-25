@@ -1,7 +1,7 @@
 # Keepglow devlog
 
 ## RESUME HERE
-0.4.0 (2026-12-26): seal stacks (Rules "Seal stacks", Glow.Stacks, Engine's WatchStacks). Offline tests only, NOT seen in the game.
+0.4.0 (2026-12-26): seal stacks (Rules "Seal stacks", Glow.Stacks, Engine's WatchStacks). The owner tried it in the game the same day: "glow works real well" (which seals, and whether in a fight, wasn't said).
 - Talent Unsealed Wrath 1310735: each melee hit stores an echo of the active seal ON THE PLAYER, 15 s, up to 3; a hit with
   another seal spends them. Echo IDs, read from the game's own Cache\ADB\enUS\DBCache.bin (names with their record IDs; no web
   page had them): Fury 1311701, Command 1311703, Righteousness 1311704, Justice 1311705, Light 1328198, Wisdom 1328206.
