@@ -1,9 +1,12 @@
 # Keepglow devlog
 
 ## RESUME HERE
-0.1.0 (2026-12-26): built and tested offline only (tests\run_tests.py). NOT YET SEEN IN THE GAME.
-To check first in the game: /keepglow opens; /keepglow test lights the bars; the rings show as an edge
-round the buttons; Hammer of Wrath (or Execute) lights under 20%; /keepglow report in and out of a fight.
+0.1.1 (2026-12-26). The owner tried 0.1.0 in the game: "oh that works well". What exactly was tried wasn't said, so procs
+in a fight and the options window's every setting are not confirmed. 0.1.1 only moved start-up out of the engine.
+
+It is ALSO a part of KeepUI (`Projects\KeepUI\KeepUI_Glow`), and stays an addon of its own (owner: "keep keepglow
+seperate as well"). Data, Rules, Glow, Rings, Timers and Engine are the same files in both: edit them HERE, run the tests,
+then `python ..\KeepUI\tools\sync_glow.py` and KeepUI's tests. Core, Look and Options are Keepglow's own.
 
 ## Why it exists
 Forever's game data has no SpellActivationOverlay table (404 for builds 71427 and 71619; retail 12.1.7 has ~955 rows),

@@ -75,4 +75,17 @@ end
 
 function ns.Say(text) print("|cff4fc3f7Keepglow|r: " .. text) end
 
-ns.ADDON = ADDON
+-- The settings are ready at ADDON_LOADED; the bars at PLAYER_LOGIN
+local start = CreateFrame("Frame")
+start:RegisterEvent("ADDON_LOADED")
+start:RegisterEvent("PLAYER_LOGIN")
+start:SetScript("OnEvent", function(_, event, name)
+    if event == "ADDON_LOADED" then
+        if name == ADDON then ns.LoadSettings() end
+        return
+    end
+    ns.Engine.Start()
+    if ns.Loaded("Bartender4ModernGlowEffects") then
+        ns.Say("Bartender4 Modern Glow Effects is still on. Keepglow does its job, so you can switch it off.")
+    end
+end)

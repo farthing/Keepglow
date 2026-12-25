@@ -1,4 +1,4 @@
--- Keepglow: looks at Bartender's buttons when something changed, and lights them.
+-- Keepglow: looks at the action buttons when something changed, and lights them.
 local _, ns = ...
 local Glow, Rings, Timers = ns.Glow, ns.Rings, ns.Timers
 
@@ -107,7 +107,7 @@ local wake = 0
 
 function Engine.Update()
     local db = ns.DB()
-    if not db then return end
+    if not db or not Engine.running then return end
     local now = GetTime()
     local casting, from, length = Timers.Casting()
     for _, button in ipairs(ns.Buttons()) do
@@ -145,11 +145,43 @@ function Engine.Test(seconds)
     C_Timer.After((seconds or 8) + 0.05, Engine.Queue)
 end
 
-local events = CreateFrame("Frame")
-events:RegisterEvent("ADDON_LOADED")
-events:RegisterEvent("PLAYER_LOGIN")
+-- What it sees on each button with an ability that can glow: for finding out why one doesn't
+function Engine.Report()
+    local listed, buttons = 0, ns.Buttons()
+    for _, button in ipairs(buttons) do
+        local id, slot = ns.ButtonSpell(button)
+        local rule = id and ns.RuleFor(id)
+        if rule then
+            listed = listed + 1
+            local usable, noMana = ns.Ask(C_Spell.IsSpellUsable, id)
+            ns.Say(string.format("%s: %s (%d), usable %s, no mana %s, glow %s, ring %s", button:GetName(), rule.key, id,
+                tostring(usable), tostring(noMana), tostring(Engine.Lit(id, slot)), tostring(Rings.Kind(button))))
+        end
+    end
+    ns.Say(string.format("%d buttons, %d with an ability that can glow. Buffs hidden now: %s",
+        #buttons, listed, tostring(Timers.Hidden())))
+end
 
-local function Start()
+-- ---------------------------------------------------------------------------------------------
+-- Start and Stop are called by whoever carries these files: Keepglow (Core.lua) or KeepUI's
+-- glow part (KeepUI_Glow\Part.lua). Data, Rules, Glow, Rings, Timers and Engine are the same
+-- files in both; what differs (settings, which buttons) is in ns.DB and ns.Buttons.
+local events = CreateFrame("Frame")
+
+events:SetScript("OnEvent", function(_, event, _, _, spell)
+    if event == "PLAYER_TARGET_CHANGED" then
+        Timers.TargetChanged()
+    elseif event == "UNIT_AURA" or event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then
+        Timers.Update()
+    elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+        Timers.Cast(ns.Read(spell))
+    end
+    Engine.Queue()
+end)
+
+function Engine.Start()
+    if Engine.running then return end
+    Engine.running = true
     for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
         "ACTION_USABLE_CHANGED", "SPELL_UPDATE_USABLE", "SPELL_UPDATE_COOLDOWN", "SPELLS_CHANGED",
         "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR", "UPDATE_MACROS" }) do
@@ -164,23 +196,20 @@ local function Start()
     events:RegisterUnitEvent("UNIT_HEALTH", "target")
     local lib = ns.Library()
     if lib and lib.RegisterCallback then lib.RegisterCallback(Engine, "OnButtonUpdate", Engine.Queue) end
-    if ns.Loaded("Bartender4ModernGlowEffects") then
-        ns.Say("Bartender4 Modern Glow Effects is still on. Keepglow does its job, so you can switch it off.")
-    end
+    Timers.Update()
+    Engine.Queue()
 end
 
-events:SetScript("OnEvent", function(_, event, first, _, third)
-    if event == "ADDON_LOADED" then
-        if first == ns.ADDON then ns.LoadSettings() end
-        return
-    elseif event == "PLAYER_LOGIN" then
-        Start()
-    elseif event == "PLAYER_TARGET_CHANGED" then
-        Timers.TargetChanged()
-    elseif event == "UNIT_AURA" or event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then
-        Timers.Update()
-    elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
-        Timers.Cast(ns.Read(third))
+-- Everything dark and quiet again
+function Engine.Stop()
+    if not Engine.running then return end
+    Engine.running = false
+    testing = 0
+    events:UnregisterAllEvents()
+    local lib = ns.Library()
+    if lib and lib.UnregisterCallback then lib.UnregisterCallback(Engine, "OnButtonUpdate") end
+    for _, button in ipairs(ns.Buttons()) do
+        Glow.Hide(button)
+        Rings.Hide(button)
     end
-    Engine.Queue()
-end)
+end

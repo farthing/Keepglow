@@ -142,28 +142,11 @@ function Options.Toggle()
     Refresh()
 end
 
--- What Keepglow sees for each lit or listed button: for finding out why one doesn't glow
-local function Report()
-    local listed = 0
-    for _, button in ipairs(ns.Buttons()) do
-        local id, slot = ns.ButtonSpell(button)
-        local rule = id and ns.RuleFor(id)
-        if rule then
-            listed = listed + 1
-            local usable, noMana = ns.Ask(C_Spell.IsSpellUsable, id)
-            ns.Say(string.format("%s: %s (%d), usable %s, no mana %s, glow %s, ring %s", button:GetName(), rule.key, id,
-                tostring(usable), tostring(noMana), tostring(ns.Engine.Lit(id, slot)), tostring(Rings.Kind(button))))
-        end
-    end
-    ns.Say(string.format("%d Bartender buttons, %d with an ability that can glow. Buffs hidden now: %s",
-        #ns.Buttons(), listed, tostring(ns.Timers.Hidden())))
-end
-
 SLASH_KEEPGLOW1, SLASH_KEEPGLOW2 = "/keepglow", "/kglow"
 SlashCmdList.KEEPGLOW = function(text)
     text = tostring(text or ""):lower():match("^%s*(.-)%s*$")
     if text == "test" then ns.Engine.Test(8)
-    elseif text == "report" then Report()
+    elseif text == "report" then ns.Engine.Report()
     elseif text == "size" then
         ns.DB().scale = nil
         if window then P.ScaleInPlace(window, 1) end
