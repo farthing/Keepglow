@@ -1,0 +1,54 @@
+<p>Keepglow makes your Bartender4 buttons light up when they are worth pressing, for World of Warcraft: Forever. The game there doesn't send the glow signals that glow addons usually wait for, so Keepglow works it out for itself.</p>
+<p>It needs <a href="https://www.curseforge.com/wow/addons/bartender4">Bartender4</a>. It is a hobby project and still young: so far it has only been tried on a paladin. The other classes' glows are built from the game's own spell data, so please tell me how they do.</p>
+
+<h2>What it does</h2>
+<ul>
+<li><b>Glows when an ability is ready to use.</b> Execute, Overpower, Revenge, Hammer of Wrath, Riposte, Counterattack and Mongoose Bite. Exorcism and Holy Wrath light up while your target is undead or a demon.</li>
+<li><b>Glows for your procs, in a fight too.</b> The game hides buffs from addons during a fight, so Keepglow lets the game itself switch those glows on.</li>
+<li><b>Waits for full stacks.</b> A paladin's other seals light up when the seal in use has stored three echoes (Unsealed Wrath). Maelstrom Weapon waits for five, Heating Up for three, Winter's Chill for five on your target.</li>
+<li><b>Flashes when a spell comes off cooldown.</b> Not after the short cooldown every spell shares.</li>
+<li><b>Timer rings round the buttons.</b> For your cast, your debuffs, your buffs and cooldowns. Each kind can be switched off.</li>
+<li><b>Looks the way you like.</b> Four glow styles, seven colours, speed, size and ring width. The options window shows the styles moving, side by side.</li>
+</ul>
+
+<h2>Buttons that can light, by class</h2>
+<ul>
+<li><b>Warrior:</b> Execute, Overpower, Revenge</li>
+<li><b>Paladin:</b> Hammer of Wrath, Exorcism, Holy Wrath, Holy Light (Infusion of Light), the other seals at three stacks</li>
+<li><b>Hunter:</b> Counterattack, Mongoose Bite, Aimed Shot, Arcane Shot and Multi-Shot (Rapid Killing)</li>
+<li><b>Rogue:</b> Riposte, the openers and strikes Remorseless helps, Eviscerate and Rupture (Boot Knife), Ambush and Garrote (Ghostly Strike)</li>
+<li><b>Priest:</b> Holy Nova (Searing Light)</li>
+<li><b>Shaman:</b> Lightning Bolt (Maelstrom Weapon at five)</li>
+<li><b>Mage:</b> Pyroblast (Heating Up at three), Arcane Missiles (Missile Barrage), Ice Lance (Fingers of Frost), Cone of Cold (Winter's Chill at five)</li>
+<li><b>Warlock:</b> Shadow Bolt (Shadow Trance), Soul Fire (Decimation)</li>
+<li><b>Druid:</b> Starfire (Eclipse)</li>
+</ul>
+<p>Each has its own switch in the options.</p>
+
+<h2>Slash commands</h2>
+<ul>
+<li><code>/keepglow</code>: the options</li>
+<li><code>/keepglow test</code>: lights every button for 8 seconds</li>
+<li><code>/keepglow report</code>: says in chat what it sees on each button, for finding out why one doesn't glow</li>
+<li><code>/keepglow minimap</code>: shows or hides the minimap button</li>
+<li><code>/keepglow size</code>: puts the options window back to its normal size</li>
+</ul>
+
+<h2>Good to know</h2>
+<ul>
+<li>In a fight, proc and stack glows always use the soft halo, in your colour, size and speed. It is the one style that works there. Out of a fight procs use the style you picked.</li>
+<li>In a fight the buff and debuff rings count from your cast, because the real times are hidden. If a debuff is resisted or ends early, its ring still runs to the end.</li>
+<li>It works with Bartender4's buttons only, not with the game's own bars.</li>
+<li>Made for World of Warcraft: Forever.</li>
+</ul>
+
+<h2>Found a problem? Got an idea?</h2>
+<p>Open a new issue at <a href="https://github.com/farthing/Keepglow/issues">github.com/farthing/Keepglow/issues</a>. If a button doesn't glow when it should, type <code>/keepglow report</code> at that moment and paste what it says.</p>
+
+<h2>Also by me</h2>
+<p><a href="https://www.curseforge.com/wow/addons/keepnet">Keepnet</a>: fishing with one key, a live panel and a history of every session. <a href="https://www.curseforge.com/wow/addons/keepbag">Keepbag</a>: all your bags in one window, with bank and guild bank windows you can look into anywhere.</p>
+
+<h2>How this was made</h2>
+<p>I'm not a programmer or a developer. If I could write this myself, I would. Generative AI is what makes it possible now: Keepglow is written with the help of Claude, an AI model made by Anthropic. I decide what it should do and try the changes in the game. This page was written with its help too.</p>
+
+<p>MIT licence. The first proc list and the idea of spotting a proc by its shortened cast come from Tylesser - Proc Glow (MIT), the timer rings are an idea from Bartender4Enhancer, and the stacking talents were looked up on <a href="https://talentsforever.com">talentsforever.com</a> (CC BY 4.0). The full list is in CREDITS.txt in the download.</p>
