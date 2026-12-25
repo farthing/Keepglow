@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+- A minimap button, like Keepnet's, Keepbag's and KeepBug's: left click opens the options, right click lights your bars
+  for 8 seconds, drag moves it. Hide it in the options or with `/keepglow minimap`. Also in the minimap's addon menu.
+
 ## 0.1.1
 - Inside only: starting up and settings are kept apart from the glow engine, so KeepUI's glow part can use the
   same files. Nothing looks or works differently.

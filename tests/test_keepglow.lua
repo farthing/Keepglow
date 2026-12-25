@@ -168,6 +168,37 @@ function T.run(ns)
     check(Glow.IsLit(fire), "the test lights every button")
     Stub.advance(9)
     check(not Glow.IsLit(fire), "and ends by itself")
+
+    -- The minimap button
+    KeepglowWindow:Hide()
+    KeepglowDB.minimap = { show = true }
+    Stub.fire("PLAYER_ENTERING_WORLD")
+    Stub.advance(2)
+    local mini = KeepglowMinimapButton
+    check(mini and mini:IsShown() and mini:GetParent() == Minimap, "a button on the minimap")
+    eq(mini.icon.texture, ns.MinimapButton.ICON, "with Keepglow's icon")
+    eq(KeepglowDB.minimap.angle, 250, "at its default place")
+    mini:GetScript("OnClick")(mini, "LeftButton")
+    check(KeepglowWindow:IsShown(), "left click opens the options")
+    mini:GetScript("OnClick")(mini, "LeftButton")
+    check(not KeepglowWindow:IsShown(), "and closes them")
+    mini:GetScript("OnClick")(mini, "RightButton")
+    check(Glow.IsLit(fire), "right click lights the bars")
+    Stub.advance(9)
+    mini:GetScript("OnEnter")(mini)
+    function Minimap:GetCenter() return 70, 70 end
+    GetCursorPosition = function() return 70, 200 end
+    mini:GetScript("OnDragStart")(mini)
+    mini:GetScript("OnUpdate")(mini)
+    mini:GetScript("OnDragStop")(mini)
+    Minimap.GetCenter = nil
+    eq(KeepglowDB.minimap.angle, 90, "dragged to the top: kept")
+    SlashCmdList.KEEPGLOW("minimap")
+    check(not mini:IsShown() and KeepglowDB.minimap.show == false, "/keepglow minimap hides it")
+    SlashCmdList.KEEPGLOW("minimap")
+    check(mini:IsShown(), "and shows it again")
+    Keepglow_OnAddonCompartmentClick(nil, "LeftButton")
+    check(KeepglowWindow:IsShown(), "the addon menu opens the options")
 end
 
 return T

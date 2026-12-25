@@ -5,6 +5,7 @@ ns.DEFAULTS = {
     glow = true, style = "modern", color = "gold", speed = 1, size = 1,
     off = {},                     -- ability key -> true: never lights
     rings = true, ringSize = 3,
+    minimap = { show = true },    -- (and its angle: Minimap.lua)
     ring = { cast = true, buff = true, debuff = true, cooldown = true },
 }
 

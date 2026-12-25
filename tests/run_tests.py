@@ -24,7 +24,8 @@ TESTS = ROOT / "tests"
 TOC = ADDON / (NAME + ".toc")
 
 # Globals the addon is meant to create
-ALLOWED_GLOBALS = {"KeepglowDB", "SLASH_KEEPGLOW1", "SLASH_KEEPGLOW2", "KeepglowWindow"}
+ALLOWED_GLOBALS = {"KeepglowDB", "SLASH_KEEPGLOW1", "SLASH_KEEPGLOW2", "KeepglowWindow", "KeepglowMinimapButton",
+    "Keepglow_OnAddonCompartmentClick", "Keepglow_OnAddonCompartmentEnter", "Keepglow_OnAddonCompartmentLeave"}
 # Globals the tests themselves create and remove (stand-ins for other addons)
 TEST_GLOBALS = {"BT4Button%d" % n for n in range(1, 8)}
 

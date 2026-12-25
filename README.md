@@ -10,7 +10,8 @@ pressing, and draws a timer ring round buttons for casts, debuffs, buffs and coo
 - Four glow styles, seven colours, speed and size. Every setting is each character's own.
 
 `/keepglow` opens the options, `/keepglow test` lights every button for 8 seconds, `/keepglow report`
-prints what it sees (for finding out why a button doesn't glow), `/keepglow size` resets the window size.
+prints what it sees (for finding out why a button doesn't glow), `/keepglow size` resets the window size,
+`/keepglow minimap` shows or hides the minimap button.
 
 ## Limits
 In a fight Forever hides buffs and debuffs from addons. There the buff and debuff rings count from your

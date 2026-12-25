@@ -6,6 +6,7 @@
 | The idea of timer rings behind the buttons, and which kinds (Rings.lua). No code taken: it has no licence file | Bartender4Enhancer by Vve | none stated |
 | What it set out to do for Bartender4 (modern glows). No code taken | Bartender4ModernGlowEffects | - |
 | The button list and its callbacks (used as installed with Bartender4) | LibActionButton-1.0 | see Bartender4 |
+| The minimap button (Minimap.lua) | KeepBug, from Keepbag and Keepnet, same author; their CREDITS.md has what those learned from LibDBIcon and LibDataBroker | MIT |
 | Window look, test stand-in for the game, install, release and icon tools | KeepBug, same author | MIT |
 | Spell lengths in Data.lua | Forever's own tables through wago.tools | game data |
 

@@ -107,6 +107,9 @@ local function Build()
     Step("Size", 210, -194, "size", 0.8, 1.4, 0.1, Percent)
     local test = P.Button(window, "Test on my bars", 130, 22, function() ns.Engine.Test(8) end)
     test:SetPoint("TOPLEFT", 16, -224)
+    Tick("Minimap button", 210, -227, function() return ns.DB().minimap.show end, function(on)
+        if on ~= ns.DB().minimap.show then ns.MinimapButton.Toggle() end
+    end)
 
     Title("Your class's abilities", -258)
     for index, rule in ipairs(rules) do
@@ -147,6 +150,10 @@ SlashCmdList.KEEPGLOW = function(text)
     text = tostring(text or ""):lower():match("^%s*(.-)%s*$")
     if text == "test" then ns.Engine.Test(8)
     elseif text == "report" then ns.Engine.Report()
+    elseif text == "minimap" then
+        local shown = ns.MinimapButton.Toggle()
+        ns.Say("minimap button " .. (shown and "shown" or "hidden (/keepglow minimap brings it back)"))
+        if window then Refresh() end
     elseif text == "size" then
         ns.DB().scale = nil
         if window then P.ScaleInPlace(window, 1) end

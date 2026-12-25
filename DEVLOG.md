@@ -1,6 +1,9 @@
 # Keepglow devlog
 
 ## RESUME HERE
+0.2.0 (2026-12-26): the minimap button (Minimap.lua, KeepBug's adapted; right click = light the bars, my choice). Offline
+tests only; a new file, so the game needs a full restart. Keepglow only: KeepUI has its own button.
+
 0.1.1 (2026-12-26). The owner tried 0.1.0 in the game: "oh that works well". What exactly was tried wasn't said, so procs
 in a fight and the options window's every setting are not confirmed. 0.1.1 only moved start-up out of the engine.
 

@@ -1479,7 +1479,7 @@ function Stub.reload()
     UISpecialFrames = {}
     Stub.resetErrorHandler()
     Stub.drivers = {}
-    for _, name in ipairs({ "KeepglowWindow" }) do
+    for _, name in ipairs({ "KeepglowWindow", "KeepglowMinimapButton" }) do
         _G[name] = nil
     end
     local ns = Stub.loadAddon()
