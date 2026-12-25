@@ -1,0 +1,198 @@
+-- Keepglow: drawing a glow on a button. Four styles, each in the colour, speed and size of the
+-- settings. Everything is a frame of Keepglow's own laid over the button; nothing of the
+-- button itself is changed, so it is safe in a fight.
+local _, ns = ...
+
+local Glow = {}
+ns.Glow = Glow
+
+Glow.STYLES = { { "modern", "Modern" }, { "pulse", "Pulse" }, { "ants", "Sparkles" }, { "soft", "Soft" } }
+Glow.COLORS = {
+    { "gold", "Gold" }, { "class", "Class" }, { "blue", "Blue", 0.31, 0.76, 0.97 },
+    { "green", "Green", 0.30, 1, 0.40 }, { "red", "Red", 1, 0.25, 0.20 }, { "purple", "Purple", 0.75, 0.40, 1 },
+    { "white", "White", 1, 1, 1 },
+}
+local ALERT = "Interface\\SpellActivationOverlay\\IconAlert"
+local WHITE = "Interface\\Buttons\\WHITE8x8"
+
+-- red, green, blue, and whether it is the artwork's own gold
+function Glow.Color()
+    local want = ns.DB().color
+    if want == "class" then
+        local _, class = UnitClass("player")
+        local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+        if c then return c.r, c.g, c.b, false end
+    end
+    for _, entry in ipairs(Glow.COLORS) do
+        if entry[1] == want and entry[3] then return entry[3], entry[4], entry[5], false end
+    end
+    return 1, 0.82, 0.25, true
+end
+
+local function FlipBook(frame, texture, seconds, rows, columns, frames, dots)
+    local group = frame:CreateAnimationGroup()
+    local flip = group:CreateAnimation("FlipBook")
+    flip:SetTarget(texture)
+    flip:SetDuration(seconds)
+    flip:SetFlipBookRows(rows)
+    flip:SetFlipBookColumns(columns)
+    flip:SetFlipBookFrames(frames)
+    flip:SetFlipBookFrameWidth(dots)
+    flip:SetFlipBookFrameHeight(dots)
+    group.flip, group.seconds = flip, seconds
+    return group
+end
+
+-- (no target set: the animation fades the whole frame it belongs to)
+local function Breathe(frame, low, seconds)
+    local group = frame:CreateAnimationGroup()
+    group:SetLooping("BOUNCE")
+    local alpha = group:CreateAnimation("Alpha")
+    alpha:SetFromAlpha(1)
+    alpha:SetToAlpha(low)
+    alpha:SetDuration(seconds)
+    alpha:SetSmoothing("IN_OUT")
+    group.flip, group.seconds = alpha, seconds
+    return group
+end
+
+local MAKE = {}
+
+-- The game's own proc artwork: a burst as it lights, then the loop
+function MAKE.modern(frame)
+    local loop = frame:CreateTexture(nil, "ARTWORK")
+    loop:SetAtlas("UI-HUD-ActionBar-Proc-Loop-Flipbook")
+    loop:SetAllPoints()
+    local start = frame:CreateTexture(nil, "ARTWORK")
+    start:SetAtlas("UI-HUD-ActionBar-Proc-Start-Flipbook")
+    start:SetBlendMode("ADD")
+    start:SetPoint("CENTER")
+    frame.textures, frame.spread, frame.start = { loop, start }, 0.2, start
+    local looping = FlipBook(frame, loop, 1, 6, 5, 30, 0)
+    looping:SetLooping("REPEAT")
+    local burst = FlipBook(frame, start, 0.7, 6, 5, 30, 0)
+    burst:SetScript("OnFinished", function()
+        start:Hide()
+        loop:Show()
+        looping:Play()
+    end)
+    frame.groups = { looping, burst }
+    function frame.Begin()
+        start:SetSize(frame:GetWidth() * 2.55, frame:GetHeight() * 2.55)
+        loop:Hide()
+        start:Show()
+        burst:Play()
+    end
+end
+
+-- A plain square border that breathes: the quiet one
+function MAKE.pulse(frame)
+    frame.textures, frame.spread = {}, 0.04
+    for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+        local line = frame:CreateTexture(nil, "OVERLAY")
+        line:SetTexture(WHITE)
+        line:SetPoint(side[1])
+        line:SetPoint(side[2])
+        line:SetSize(3, 3)
+        frame.textures[#frame.textures + 1] = line
+    end
+    frame.groups = { Breathe(frame, 0.25, 0.5) }
+    function frame.Begin() frame.groups[1]:Play() end
+end
+
+-- The older game's marching sparkles
+function MAKE.ants(frame)
+    local ants = frame:CreateTexture(nil, "OVERLAY")
+    ants:SetTexture("Interface\\SpellActivationOverlay\\IconAlertAnts")
+    ants:SetAllPoints()
+    frame.textures, frame.spread = { ants }, 0.1
+    local march = FlipBook(frame, ants, 0.6, 5, 5, 22, 48)
+    march:SetLooping("REPEAT")
+    frame.groups = { march }
+    function frame.Begin() march:Play() end
+end
+
+-- A soft halo that breathes
+function MAKE.soft(frame)
+    local halo = frame:CreateTexture(nil, "ARTWORK")
+    halo:SetTexture(ALERT)
+    halo:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
+    halo:SetBlendMode("ADD")
+    halo:SetAllPoints()
+    frame.textures, frame.spread = { halo }, 0.22
+    frame.groups = { Breathe(frame, 0.35, 0.7) }
+    function frame.Begin() frame.groups[1]:Play() end
+end
+
+local function Stop(frame)
+    for _, group in ipairs(frame.groups) do group:Stop() end
+end
+
+local function Dress(frame)
+    local r, g, b, gold = Glow.Color()
+    for _, texture in ipairs(frame.textures) do
+        if frame.style == "pulse" then
+            texture:SetVertexColor(r, g, b, 1)
+        else
+            texture:SetDesaturated(not gold)
+            if gold then texture:SetVertexColor(1, 1, 1, 1) else texture:SetVertexColor(r, g, b, 1) end
+        end
+    end
+    local speed = math.max(0.25, tonumber(ns.DB().speed) or 1)
+    for _, group in ipairs(frame.groups) do group.flip:SetDuration(group.seconds / speed) end
+end
+
+local function Place(frame, button)
+    local width, height = button:GetWidth(), button:GetHeight()
+    local grow = frame.spread + ((tonumber(ns.DB().size) or 1) - 1) * 0.5
+    frame:ClearAllPoints()
+    frame:SetPoint("CENTER", button, "CENTER")
+    frame:SetSize(width * (1 + 2 * grow), height * (1 + 2 * grow))
+end
+
+local made = {}       -- button -> style -> frame
+local lit = {}        -- button -> the frame showing on it
+
+-- Shows the glow on a button (style: another one than the settings', for the previews)
+function Glow.Show(button, style)
+    style = MAKE[style or ns.DB().style] and (style or ns.DB().style) or "modern"
+    local now = lit[button]
+    if now and now.style == style then return end
+    if now then Glow.Hide(button) end
+    made[button] = made[button] or {}
+    local frame = made[button][style]
+    if not frame then
+        frame = CreateFrame("Frame", nil, button)
+        frame:Hide()
+        frame.style = style
+        MAKE[style](frame)
+        -- (animations stop while a frame is out of sight, as when a bar pages: begin again)
+        frame:SetScript("OnShow", function(self) Stop(self) self.Begin() end)
+        frame:SetScript("OnHide", Stop)
+        made[button][style] = frame
+    end
+    frame:SetFrameLevel(button:GetFrameLevel() + 8)
+    Place(frame, button)
+    Dress(frame)
+    lit[button] = frame
+    frame:Show()
+end
+
+function Glow.Hide(button)
+    local frame = lit[button]
+    if not frame then return end
+    lit[button] = nil
+    frame:Hide()
+end
+
+function Glow.IsLit(button) return lit[button] ~= nil end
+
+-- After a change in the settings: what is lit is drawn anew
+function Glow.Refresh()
+    local again = {}
+    for button in pairs(lit) do again[#again + 1] = button end
+    for _, button in ipairs(again) do
+        Glow.Hide(button)
+        Glow.Show(button)
+    end
+end

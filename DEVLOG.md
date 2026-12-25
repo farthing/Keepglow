@@ -1,0 +1,23 @@
+# Keepglow devlog
+
+## RESUME HERE
+0.1.0 (2026-12-26): built and tested offline only (tests\run_tests.py). NOT YET SEEN IN THE GAME.
+To check first in the game: /keepglow opens; /keepglow test lights the bars; the rings show as an edge
+round the buttons; Hammer of Wrath (or Execute) lights under 20%; /keepglow report in and out of a fight.
+
+## Why it exists
+Forever's game data has no SpellActivationOverlay table (404 for builds 71427 and 71619; retail 12.1.7 has ~955 rows),
+so the game almost certainly never sends the glow events that Bartender4ModernGlowEffects waits for.
+The user asked for one addon doing that job plus Bartender4Enhancer's rings, and has since dropped both.
+
+## How it works
+Core (safe reads, buttons from LibActionButton), Data (made by tools\make_data.py), Rules (what lights),
+Glow (four styles), Rings (a Cooldown frame behind the button), Timers (auras, or counting from the cast
+when hidden), Engine (events, one look per 0.05 s), Look, Options.
+- Never hidden in a fight: IsUsableAction, IsSpellUsable, GetSpellCooldown's isActive and isOnGCD.
+- Hidden: auras, cooldown times (drawn through duration objects), a target's creature type (possibly).
+- Unknown until seen: whether Cooldown Manager items' isActive can be read in a fight; whether a target's
+  creature type is hidden there (then Exorcism and Holy Wrath stay dark).
+- Tylesser - Proc Glow (installed as ProcGlow) only looks at Blizzard's own button names, so by its code
+  it never draws on Bartender's buttons.
+- Not taken from Enhancer: skin, flyouts, greying, spoken alerts, hiding the Cooldown Manager, ready ring.

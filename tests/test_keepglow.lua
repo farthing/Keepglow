@@ -1,0 +1,173 @@
+-- Keepglow: which buttons light, the rings, what happens when the game hides things, the window.
+local T = {}
+local SECRET = setmetatable({}, { __eq = function() error("compared a secret") end, __lt = function() error("compared a secret") end })
+local names = { [24275] = "Hammer of Wrath", [24274] = "Hammer of Wrath", [879] = "Exorcism", [635] = "Holy Light", [999001] = "Hammer of Wrath",
+    [853] = "Hammer of Justice", [20154] = "Seal of Righteousness", [20375] = "Seal of Command", [20271] = "Judgement", [437063] = "Infusion of Light", [133] = "Fireball" }
+local usable, noMana, cooling, castTime, auras, creature, hidden, target, casting
+
+local function Button(index, id)
+    local button = CreateFrame("Button", "BT4Button" .. index, UIParent)
+    button:SetSize(36, 36)
+    button._state_type, button._state_action = "action", index
+    button.spell = id
+    function button:GetSpellId() return self.spell end
+    LibStub("LibActionButton-1.0").buttonRegistry[button] = true
+    return button
+end
+
+function T.before()
+    usable, noMana, cooling, castTime, auras, creature, hidden, target = {}, {}, {}, {}, { player = {}, target = {} }, nil, false, false
+    local lib = { buttonRegistry = {}, RegisterCallback = function() end }
+    LibStub = function() return lib end
+    issecretvalue = function(value) return rawequal(value, SECRET) end
+    wipe = function(t) for key in pairs(t) do t[key] = nil end return t end
+    UnitClass = function() return "Paladin", "PALADIN" end
+    UnitExists = function(unit) return unit == "player" or target end
+    UnitCanAttack = function() return true end
+    UnitIsDeadOrGhost = function() return false end
+    UnitCreatureType = function() return "?", creature end
+    UnitCastingInfo = function() if casting then return "x", "x", 1, GetTime() * 1000, GetTime() * 1000 + 2500, false, "g", false, casting end end
+    UnitChannelInfo = function() end
+    C_Secrets = { ShouldAurasBeSecret = function() return hidden end }
+    C_ActionBar.IsUsableAction = function(slot)
+        for button in pairs(lib.buttonRegistry) do
+            if button._state_action == slot then return usable[button.spell] or false, noMana[button.spell] or false end
+        end
+    end
+    C_Spell = C_Spell or {}
+    C_Spell.GetSpellName = function(id) return names[id] end
+    C_Spell.IsSpellUsable = function(id) return usable[id] or false, noMana[id] or false end
+    C_Spell.GetSpellCooldown = function(id) return { isActive = cooling[id] or false, isOnGCD = false, startTime = SECRET, duration = SECRET } end
+    C_Spell.GetSpellCooldownDuration = function() return { object = true } end
+    C_Spell.GetSpellInfo = function(id) return { castTime = castTime[id] or 0 } end
+    C_UnitAuras = { GetAuraDataByIndex = function(unit, index)
+        if hidden then error("Auras cannot be accessed when secret") end
+        return auras[unit][index]
+    end }
+    C_AddOns = C_AddOns or { IsAddOnLoaded = function() return false end }
+end
+
+function T.run(ns)
+    local check = Stub.check
+    local function eq(a, b, what) check(a == b, what .. ": " .. tostring(a) .. " ~= " .. tostring(b)) end
+    local Glow, Rings, Timers, Engine = ns.Glow, ns.Rings, ns.Timers, ns.Engine
+    local function Look() Stub.advance(0.06) end
+    local how, exo, light, hoj, seal, seal2 = Button(1, 24275), Button(2, 879), Button(3, 635), Button(4, 853), Button(5, 20154), Button(6, 20375)
+    local fire = Button(7, 133)
+    castTime[635] = 2500
+    Stub.fire("PLAYER_LOGIN")
+    Look()
+    check(KeepglowDB.glow and KeepglowDB.style == "modern", "settings are filled in")
+    check(not Glow.IsLit(how), "nothing lights when nothing can be used")
+
+    -- Reactive
+    usable[24275] = true
+    Stub.fire("ACTION_USABLE_CHANGED", {})
+    Look()
+    check(Glow.IsLit(how), "Hammer of Wrath lights while it can be used")
+    cooling[24275] = true
+    Stub.fire("SPELL_UPDATE_COOLDOWN")
+    Look()
+    check(not Glow.IsLit(how), "not while its own cooldown runs")
+    eq(Rings.Kind(how), "cooldown", "which gets a cooldown ring")
+    cooling[24275] = false
+    KeepglowDB.off["Hammer of Wrath"] = true
+    Engine.Update()
+    check(not Glow.IsLit(how), "nor when it is switched off")
+    KeepglowDB.off["Hammer of Wrath"] = nil
+    eq(ns.RuleFor(999001) and ns.RuleFor(999001).key, "Hammer of Wrath", "an unknown rank is known by its name")
+    eq(ns.RuleFor(133), nil, "an ordinary spell has no rule")
+    usable[133] = true
+    Engine.Update()
+    check(not Glow.IsLit(fire), "an ordinary spell never lights")
+
+    -- Undead and demons
+    usable[879], target = true, true
+    creature = 7
+    Stub.fire("PLAYER_TARGET_CHANGED") Look()
+    check(not Glow.IsLit(exo), "Exorcism stays dark on a humanoid")
+    creature = 6
+    Stub.fire("PLAYER_TARGET_CHANGED") Look()
+    check(Glow.IsLit(exo), "and lights on an undead")
+    creature = SECRET
+    Stub.fire("PLAYER_TARGET_CHANGED") Look()
+    check(not Glow.IsLit(exo), "a hidden creature type is no answer, and no error")
+
+    -- A buff proc, read out of a fight
+    usable[635] = true
+    Engine.Update()
+    check(not Glow.IsLit(light), "Holy Light is dark without its proc")
+    auras.player = { { spellId = 437063, name = "Infusion of Light", duration = 15, expirationTime = GetTime() + 15, sourceUnit = "player", applications = 0 } }
+    Stub.fire("UNIT_AURA", "player") Look()
+    check(Glow.IsLit(light), "Infusion of Light lights it")
+    auras.player = {}
+    Stub.fire("UNIT_AURA", "player") Look()
+    check(not Glow.IsLit(light), "and it goes dark when the buff ends")
+    -- in a fight: by the cast time
+    hidden = true
+    Stub.fire("UNIT_AURA", "player") Look()
+    check(not Glow.IsLit(light), "in a fight: dark at the full cast time")
+    castTime[635] = 1500
+    Stub.fire("SPELL_UPDATE_USABLE") Look()
+    check(Glow.IsLit(light), "in a fight: lit when the cast time drops")
+    castTime[635] = 2500
+
+    -- Rings in a fight count from the cast
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 853) Look()
+    eq(Rings.Kind(hoj), "debuff", "a debuff of yours gets a ring")
+    Stub.advance(3.2)
+    eq(Rings.Kind(hoj), nil, "which ends with it")
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 853) Look()
+    Stub.fire("PLAYER_TARGET_CHANGED") Look()
+    eq(Rings.Kind(hoj), nil, "and is dropped with the target")
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20154) Look()
+    eq(Rings.Kind(seal), "buff", "a seal gets a ring")
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20375) Look()
+    check(Rings.Kind(seal) == nil and Rings.Kind(seal2) == "buff", "another seal takes its place")
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 20271)
+    Stub.advance(0.5)
+    eq(Rings.Kind(seal2), nil, "Judgement uses the seal up")
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", SECRET) Look()
+
+    -- A debuff that opens the fight: the lists are still open when it is cast, and don't have it
+    hidden = false
+    Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 853)
+    Stub.fire("UNIT_AURA", "target")
+    hidden = true
+    Look()
+    eq(Rings.Kind(hoj), "debuff", "the opening debuff keeps its ring")
+
+    casting = 635
+    Stub.fire("UNIT_SPELLCAST_START", "player") Look()
+    eq(Rings.Kind(light), "cast", "a cast gets a ring")
+    casting = nil
+
+    -- Bartender4Enhancer's rings are left to it
+    local loaded = C_AddOns.IsAddOnLoaded
+    C_AddOns.IsAddOnLoaded = function(name) return name == "Bartender4Enhancer" end
+    BarTimerGlowDB = { enableDotGlow = true, enableBuffGlow = false, enableHotGlow = false }
+    check(Rings.LeftToEnhancer("debuff") and not Rings.On("debuff"), "a ring Enhancer draws is left to it")
+    check(Rings.On("buff"), "one it doesn't draw is ours")
+    C_AddOns.IsAddOnLoaded, BarTimerGlowDB = loaded, nil
+
+    -- The window, every style, the test
+    SlashCmdList.KEEPGLOW("")
+    check(KeepglowWindow and KeepglowWindow:IsShown(), "/keepglow opens the window")
+    for index, style in ipairs(Glow.STYLES) do
+        KeepglowWindow.samples[index]:GetScript("OnClick")(KeepglowWindow.samples[index])
+        eq(KeepglowDB.style, style[1], "a click picks the style " .. style[1])
+        for _, color in ipairs(Glow.COLORS) do KeepglowDB.color = color[1] Glow.Refresh() end
+    end
+    for _, child in ipairs(KeepglowWindow.children) do
+        local click = child:GetScript("OnClick")
+        if click and child ~= KeepglowWindow.children[1] then click(child) end
+    end
+    SlashCmdList.KEEPGLOW("report")
+    KeepglowDB.glow = true
+    SlashCmdList.KEEPGLOW("test")
+    check(Glow.IsLit(fire), "the test lights every button")
+    Stub.advance(9)
+    check(not Glow.IsLit(fire), "and ends by itself")
+end
+
+return T
