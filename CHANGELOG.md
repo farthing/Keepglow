@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+- In a fight, procs are now lit by the game itself, from the real buff, instead of a guess from the cast time: Maelstrom
+  Weapon (5), Heating Up (3), Missile Barrage, Fingers of Frost, Eclipse, Shadow Trance, Decimation, Infusion of Light.
+  There they glow as the soft halo; out of a fight in the style you picked.
+- New: Winter's Chill at 5 on your target (Cone of Cold), Remorseless (Sinister Strike, Backstab, Ambush, Mutilate, Ghostly
+  Strike), Boot Knife (Eviscerate, Rupture), Ghostly Strike (Ambush, Garrote), Rapid Killing (Aimed Shot, Arcane Shot,
+  Multi-Shot), Searing Light (Holy Nova). Each has its own switch in the list of your class's abilities.
+
 ## 0.4.0
 - Paladin seals: when the seal you use has stored three echoes on you (the Unsealed Wrath talent), the buttons of your
   other seals glow, in a fight too. Not the seal you already have on. It is always the soft halo, in your colour, size and

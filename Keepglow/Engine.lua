@@ -62,40 +62,61 @@ local function CastShortened(id, share)
     return longest[id] and longest[id] > 0 and time <= longest[id] * share or false
 end
 
+-- In a fight the game itself lights a button for a buff (Glow.Stacks), unless that couldn't be made
+local function GameLights()
+    return Timers.Hidden() and not Glow.stackProblem
+end
+
 local function ProcUp(rule, id)
     -- (asked first and always, so the full cast time is learned before a fight)
     local shortened = rule.cast and CastShortened(id, rule.cast)
+    if GameLights() then return false end
     if not Timers.Hidden() then
+        local list = rule.unit == "target" and Timers.debuffs or Timers.buffs
         for _, buff in ipairs(rule.buff) do
-            local timer = Timers.buffs[buff]
+            local timer = list[buff]
             if timer and timer.ends > GetTime() and (not rule.stacks or (timer.stacks or 0) >= rule.stacks) then return true end
         end
         return false
     end
     if shortened then return true end
     -- (a buff that must reach a number of stacks can't be counted there)
-    return not rule.stacks and InCooldownManager(rule)
+    return not rule.stacks and not rule.unit and InCooldownManager(rule)
 end
 
--- Should this button glow?
-function Engine.Lit(id, slot)
-    local rule = ns.RuleFor(id)
-    if not rule or rule.echoes or ns.DB().off[rule.key] then return false end
-    -- (should the game ever light it by itself, Bartender draws that)
-    if C_SpellActivationOverlay and ns.Ask(C_SpellActivationOverlay.IsSpellOverlayed, id) then return false end
+local function Wanted(rule) return not ns.DB().off[rule.key] end
+
+local function RuleLit(rule, id, slot)
+    if rule.echoes or not Wanted(rule) then return false end
     local up
     if rule.buff then up = ProcUp(rule, id) else up = not rule.undead or OnUndead() end
     return up and Usable(id, slot) and not CoolingDown(id) or false
 end
 
--- A seal's button is lit by the game while another seal's echo is at full stacks (Glow.Stacks).
--- Not the seal you already have on, nor one you can't cast now.
+-- Should this button glow? (By what is known here: not what the game lights by itself.)
+function Engine.Lit(id, slot)
+    local rules = ns.RulesFor(id)
+    if not rules then return false end
+    -- (should the game ever light it by itself, Bartender draws that)
+    if C_SpellActivationOverlay and ns.Ask(C_SpellActivationOverlay.IsSpellOverlayed, id) then return false end
+    local lit = false
+    for _, rule in ipairs(rules) do lit = RuleLit(rule, id, slot) or lit end
+    return lit
+end
+
+-- What the game is asked to light: a proc's button in a fight, and a seal's button always, while
+-- another seal's echo is at full stacks (but not the seal you already have on). Never a spell
+-- that can't be cast now.
 local function WatchStacks(button, id, slot)
-    local rule = id and ns.RuleFor(id)
-    if not rule or not rule.echoes then return Glow.Stacks(button) end
-    local on = ns.DB().glow and not ns.DB().off[rule.key] and not Timers.Buff(id) and Usable(id, slot) and not CoolingDown(id)
-    if not on then return Glow.Stacks(button) end
-    Glow.Stacks(button, rule, rule.echoOf[id] or false)
+    local rules = id and ns.RulesFor(id)
+    for _, rule in ipairs(rules or {}) do
+        if rule.watch then
+            local on = ns.DB().glow and Wanted(rule) and Usable(id, slot) and not CoolingDown(id)
+            if rule.echoes then on = on and not Timers.Buff(id) else on = on and GameLights() end
+            Glow.Stacks(button, rule, rule.watch[rule.echoes and rule.echoOf[id] or false], on)
+        end
+    end
+    Glow.StacksDone(button)
 end
 
 -- Which ring a button gets: your cast, then a debuff, a buff, a cooldown
@@ -219,13 +240,12 @@ function Engine.Report()
     local listed, buttons = 0, ns.Buttons()
     for _, button in ipairs(buttons) do
         local id, slot = ns.ButtonSpell(button)
-        local rule = id and ns.RuleFor(id)
-        if rule then
+        for _, rule in ipairs(id and ns.RulesFor(id) or {}) do
             listed = listed + 1
             local usable, noMana = ns.Ask(C_Spell.IsSpellUsable, id)
             ns.Say(string.format("%s: %s (%d), usable %s, no mana %s, glow %s, ring %s", button:GetName(), rule.key, id,
                 tostring(usable), tostring(noMana),
-                rule.echoes and (Glow.Watching(button) and "at 3 stacks of another seal" or "off") or tostring(Engine.Lit(id, slot)),
+                Glow.Watching(button) and "left to the game" or tostring(Engine.Lit(id, slot)),
                 tostring(Rings.Kind(button))))
         end
     end
@@ -243,6 +263,7 @@ local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, event, _, _, spell)
     if event == "PLAYER_TARGET_CHANGED" then
         Timers.TargetChanged()
+        Glow.TargetChanged()
     elseif event == "UNIT_AURA" or event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" then
         Timers.Update()
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
@@ -283,7 +304,7 @@ function Engine.Stop()
     for _, button in ipairs(ns.Buttons()) do
         Glow.Hide(button)
         Glow.StopFlash(button)
-        Glow.Stacks(button)
+        Glow.StacksDone(button, true)
         Rings.Hide(button)
         Watch(button, nil)
     end

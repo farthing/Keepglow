@@ -242,15 +242,15 @@ end
 function Glow.Flashing(button) return flashes[button] and flashes[button]:IsShown() or false end
 function Glow.StopFlash(button) if flashes[button] then flashes[button]:Hide() end end
 
--- The glow for stacks of a buff on you. In a fight an addon can't read a buff, but it may hand the
+-- The glow for a buff on you, or its stacks (or your debuff on the target). In a fight an addon can't read a buff, but it may hand the
 -- game a bar of its own to show from so many stacks on (an aura button's application bar): the
 -- glow is that bar's child, so the game lights it and nothing here knows whether it is lit.
 -- In a fight nothing under the aura button may be touched either, so the glow is always the soft
 -- halo, its breathing is started by the game, and new settings wait until the fight is over.
-local stacks = {} -- button -> the echo left out (or false) -> its holder
+local stacks = {} -- button -> the set of buffs looked for (from Rules.lua) -> its holder
 
-local function DressStacks(holder)
-    if not holder.halo or ns.Timers.Hidden() then return end
+local function DressStacks(holder, new) -- (new: as it is being made, which is allowed at any time)
+    if not holder.halo or (ns.Timers.Hidden() and not new) then return end
     holder.stale = false
     local r, g, b, gold = Glow.Color()
     local grow = 0.22 + ((tonumber(ns.DB().size) or 1) - 1) * 0.5
@@ -263,14 +263,11 @@ local function DressStacks(holder)
     holder.breath:SetDuration(0.7 / math.max(0.25, tonumber(ns.DB().speed) or 1))
 end
 
-local function MakeStacks(button, rule, own)
+local function MakeStacks(button, rule, which)
     local holder = CreateFrame("Frame", nil, button)
     holder:SetAllPoints(button)
     holder.button, holder.stale = button, true
-    local which = {}
-    for echo in pairs(rule.echoes) do
-        if echo ~= own then which[echo] = true end
-    end
+    local count = rule.stacks or 0 -- (0: its being there is enough)
     local function Dress(aura)
         aura:EnableMouse(false) -- (clicks belong to the action button)
         aura:SetSize(1, 1)
@@ -293,41 +290,60 @@ local function MakeStacks(button, rule, own)
         breath:SetDuration(0.7)
         breath:SetSmoothing("IN_OUT")
         holder.halo, holder.breath = halo, breath
-        aura:SetApplicationBar(bar, { minApplications = rule.stacks, maxApplications = rule.stacks })
+        DressStacks(holder, true)
+        aura:SetApplicationBar(bar, { minApplications = count, maxApplications = math.max(count, 1) })
         aura:AddAuraAssignedAnimation(group)
     end
     local ok, problem = pcall(function()
         local container = CreateFrame("AuraContainer", nil, holder, "CustomAuraContainerTemplate")
         container:SetPoint("CENTER", holder, "CENTER")
         container:SetSize(1, 1)
-        container:AddAuraSlot("Stacks", "HELPFUL", { candidateFilters = { includeSpellIDs = which }, initializeFrame = Dress })
-        container:SetUnit("player")
+        container:AddAuraSlot("Stacks", rule.unit == "target" and "HARMFUL|PLAYER" or "HELPFUL", { candidateFilters = { includeSpellIDs = which }, initializeFrame = Dress })
+        container:SetUnit(rule.unit or "player")
         container:SetEnabled(true)
+        if rule.unit == "target" then holder.follows = container end
     end)
     if not ok then Glow.stackProblem = tostring(problem) end
     return holder
 end
 
--- Lets the game light the button while any of the rule's echoes but `own` is at full stacks
--- (own: the one this seal leaves itself, false for none; nil: never)
-function Glow.Stacks(button, rule, own)
+-- Lets the game light the button while one of the buffs in the set is up with the rule's stacks,
+-- or not (on). Made the first time it is asked about, best before a fight.
+function Glow.Stacks(button, rule, which, on)
     local mine = stacks[button]
-    for key, holder in pairs(mine or {}) do
-        if key ~= own then holder:Hide() end
-    end
-    if own == nil then return end
     if not mine then mine = {} stacks[button] = mine end
-    local holder = mine[own]
+    local holder = mine[which]
     if not holder then
-        holder = MakeStacks(button, rule, own)
-        mine[own] = holder
+        holder = MakeStacks(button, rule, which)
+        holder:Hide()
+        mine[which] = holder
     end
-    holder:SetFrameLevel(button:GetFrameLevel() + 6)
-    if holder.stale then DressStacks(holder) end
-    holder:Show()
+    holder.wanted = on and true or false
+    if holder.stale then DressStacks(holder) end -- (also while it is off: in a fight it is too late)
+    if on then
+        holder:SetFrameLevel(button:GetFrameLevel() + 6)
+        holder:Show()
+    end
 end
 
--- Is the game watching the stacks for this button? (Not: is it lit. That can't be known.)
+-- Hides what this look at the button didn't ask for (all: everything)
+function Glow.StacksDone(button, all)
+    for _, holder in pairs(stacks[button] or {}) do
+        if all or not holder.wanted then holder:Hide() end
+        holder.wanted = false
+    end
+end
+
+-- Another target: the game's containers are told to look again
+function Glow.TargetChanged()
+    for _, mine in pairs(stacks) do
+        for _, holder in pairs(mine) do
+            if holder.follows then holder.follows:UpdateAllAuras() end
+        end
+    end
+end
+
+-- Is the game watching a buff for this button? (Not: is it lit. That can't be known.)
 function Glow.Watching(button)
     for _, holder in pairs(stacks[button] or {}) do
         if holder:IsShown() then return true end

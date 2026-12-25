@@ -53,6 +53,7 @@ function T.before()
         if kind == "AuraContainer" then
             containers[#containers + 1] = frame
             function frame:SetUnit(unit) self.unit = unit end
+            function frame:UpdateAllAuras() self.looked = (self.looked or 0) + 1 end
             function frame:SetEnabled(on) self.enabled = on end
             function frame:AddAuraSlot(key, filter, options)
                 self.filter, self.which = filter, options.candidateFilters.includeSpellIDs
@@ -64,7 +65,7 @@ function T.before()
                 self.aura = aura
             end
             function frame:Count(id, count)
-                local has = self.unit == "player" and self.enabled and self.which[id] and count > 0
+                local has = self.enabled and self.which[id] and count > 0
                 self.aura.shown = has and true or false
                 self.aura.bar.shown = (has and count or 0) >= self.aura.how.minApplications
             end
@@ -102,8 +103,8 @@ function T.run(ns)
     Engine.Update()
     check(not Glow.IsLit(how), "nor when it is switched off")
     KeepglowDB.off["Hammer of Wrath"] = nil
-    eq(ns.RuleFor(999001) and ns.RuleFor(999001).key, "Hammer of Wrath", "an unknown rank is known by its name")
-    eq(ns.RuleFor(133), nil, "an ordinary spell has no rule")
+    eq(ns.RulesFor(999001) and ns.RulesFor(999001)[1].key, "Hammer of Wrath", "an unknown rank is known by its name")
+    eq(ns.RulesFor(133), nil, "an ordinary spell has no rule")
     usable[133] = true
     Engine.Update()
     check(not Glow.IsLit(fire), "an ordinary spell never lights")
@@ -130,14 +131,81 @@ function T.run(ns)
     auras.player = {}
     Stub.fire("UNIT_AURA", "player") Look()
     check(not Glow.IsLit(light), "and it goes dark when the buff ends")
-    -- in a fight: by the cast time
+    -- in a fight: the game lights it, and the cast time is no longer needed
+    local function Count(id, count) for _, container in ipairs(containers) do container:Count(id, count) end end
+    local function ByGame(button)
+        for _, container in ipairs(containers) do
+            if container.parent.button == button and container.aura.bar:IsVisible() then return true end
+        end
+        return false
+    end
+    Count(437063, 1)
+    check(not ByGame(light), "out of a fight the game's own glow stays off")
+    Count(437063, 0)
     hidden = true
+    Stub.fire("UNIT_AURA", "player") Look()
+    check(not ByGame(light), "in a fight: dark without the buff")
+    Count(437063, 1)
+    check(ByGame(light) and not Glow.IsLit(light), "lit by the game with it, once")
+    castTime[635] = 1500
+    Stub.fire("SPELL_UPDATE_USABLE") Look()
+    check(not Glow.IsLit(light), "a shorter cast lights nothing a second time")
+    castTime[635] = 2500
+    KeepglowDB.off["Infusion of Light"] = true
+    Engine.Update()
+    check(not ByGame(light), "switched off: dark in a fight too")
+    KeepglowDB.off["Infusion of Light"] = nil
+    Count(437063, 0)
+
+    -- Stacks on the target, and an ability with two rules
+    hidden = false
+    Stub.fire("PLAYER_TARGET_CHANGED") Look()
+    names[120], names[8676], usable[120], usable[8676] = "Cone of Cold", "Ambush", true, true
+    exo.spell, how.spell = 120, 8676
+    auras.target = { { spellId = 12579, name = "Winter's Chill", duration = 15, expirationTime = GetTime() + 15, sourceUnit = "player", applications = 4 } }
+    Stub.fire("UNIT_AURA", "target") Look()
+    check(not Glow.IsLit(exo), "four Winter's Chill: Cone of Cold is dark")
+    auras.target[1].applications = 5
+    Stub.fire("UNIT_AURA", "target") Look()
+    check(Glow.IsLit(exo), "five: it lights")
+    hidden = true
+    Stub.fire("PLAYER_REGEN_DISABLED") Look()
+    check(not Glow.IsLit(exo), "in a fight that is the game's work")
+    Count(12579, 4)
+    check(not ByGame(exo), "which waits for five")
+    Count(12579, 5)
+    check(ByGame(exo), "and lights it")
+    for _, container in ipairs(containers) do
+        if container.which[12579] then
+            check(container.unit == "target" and container.filter == "HARMFUL|PLAYER", "looking at your debuffs on the target")
+            local before = container.looked or 0
+            Stub.fire("PLAYER_TARGET_CHANGED")
+            check(container.looked == before + 1, "and again when the target changes")
+        end
+    end
+    Look()
+    Count(14143, 1)
+    check(ByGame(how), "Remorseless lights Ambush")
+    Count(14143, 0) Count(1329326, 1)
+    check(ByGame(how), "so does Ghostly Strike")
+    KeepglowDB.off["Ghostly Strike"] = true
+    Engine.Update()
+    check(not ByGame(how), "each with its own switch")
+    KeepglowDB.off["Ghostly Strike"] = nil
+    Count(1329326, 0) Count(12579, 0)
+    auras.target = {}
+    exo.spell, how.spell = 879, 24275
+    Engine.Update()
+
+    -- should the game's frames not work: by the cast time, as before
+    Glow.stackProblem = "a test"
     Stub.fire("UNIT_AURA", "player") Look()
     check(not Glow.IsLit(light), "in a fight: dark at the full cast time")
     castTime[635] = 1500
     Stub.fire("SPELL_UPDATE_USABLE") Look()
     check(Glow.IsLit(light), "in a fight: lit when the cast time drops")
     castTime[635] = 2500
+    Glow.stackProblem = nil
 
     -- Rings in a fight count from the cast
     Stub.fire("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 853) Look()
@@ -201,20 +269,27 @@ function T.run(ns)
         check(container.aura.mouse == false, "the game's aura button lets clicks through")
         check(container.aura.group ~= nil, "the game starts the breathing")
     end
-    local halo = containers[1].parent.halo
-    halo.vertex = nil
-    function halo:SetVertexColor(r, g, b) self.vertex = r end
+    -- (a proc's, which is off out of a fight, and a seal's)
+    local halo, sealHalo
+    for _, container in ipairs(containers) do
+        if container.parent.button == light then halo = container.parent.halo end
+        if container.parent.button == seal then sealHalo = container.parent.halo end
+    end
+    for _, each in ipairs({ halo, sealHalo }) do
+        each.vertex = nil
+        function each:SetVertexColor(_, g) self.vertex = g end
+    end
     KeepglowDB.color = "red"
     Glow.Refresh() Engine.Update()
-    check(halo.vertex == nil, "a new colour waits while the fight lasts")
+    check(halo.vertex == nil and sealHalo.vertex == nil, "a new colour waits while the fight lasts")
     hidden = false
     Timers.buffs = {}
     Engine.Update()
-    check(halo.vertex == 1, "and comes after it")
+    check(halo.vertex == 0.25 and sealHalo.vertex == 0.25, "and comes after it, also to a glow that is off then")
     hidden = true
     KeepglowDB.color = "gold"
     check(Glow.stackProblem == nil, "nothing went wrong making them")
-    check(ns.RULES and ns.RuleFor(1311649).echoOf[1311649] == 1311701, "Fury's first ranks are known")
+    check(ns.RULES and ns.RulesFor(1311649)[1].echoOf[1311649] == 1311701, "Fury's first ranks are known")
     Stacks(RIGHT, 0)
     usable[20154], usable[20375] = nil, nil
     Engine.Update()

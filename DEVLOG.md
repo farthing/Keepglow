@@ -1,6 +1,18 @@
 # Keepglow devlog
 
 ## RESUME HERE
+0.5.0 (2026-12-26): every buff rule uses the game's counting in a fight (Glow.Stacks), and new rules. Offline tests only; each
+class's rules need someone playing that class.
+- Out of a fight: read as before, the chosen style. In a fight (Timers.Hidden): the soft halo by the game. The cast time and
+  Cooldown Manager ways remain only for when the containers can't be made (Glow.stackProblem).
+- A spell can have several rules now: ns.RulesFor(id) gives a list (Ambush: Remorseless and Ghostly Strike).
+- rule.unit = "target": your debuff there (Winter's Chill 12579); the container is told to look again at a target change.
+- Buff IDs from Forever's SpellName/SpellEffect tables and the game's cache; which talents exist from talentsforever.com.
+  Searing Light's buff is 1284536, "Holy Purpose". Rapid Killing's and Boot Knife's spells were read from the class masks:
+  Boot Knife cheapens every finishing move (only the two damage ones light), and whether Rapid Killing counts for Sniper Shot is unknown.
+- Weighed and left out: Arcane Blast (no clear button), Clearcasting (half the bar), debuffs to keep up (Lacerate, Improved
+  Scorch, Shadow Weaving, Sunder Armor, Deadly Poison: a "full" mark would suit them), Vengeance, Reckoning, Flurry, shields (nothing to press).
+
 0.4.0 (2026-12-26): seal stacks (Rules "Seal stacks", Glow.Stacks, Engine's WatchStacks). The owner tried it in the game the same day: "glow works real well" (which seals, and whether in a fight, wasn't said).
 - Talent Unsealed Wrath 1310735: each melee hit stores an echo of the active seal ON THE PLAYER, 15 s, up to 3; a hit with
   another seal spends them. Echo IDs, read from the game's own Cache\ADB\enUS\DBCache.bin (names with their record IDs; no web

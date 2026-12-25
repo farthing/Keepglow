@@ -8,6 +8,7 @@
 | The button list and its callbacks (used as installed with Bartender4) | LibActionButton-1.0 | see Bartender4 |
 | The minimap button (Minimap.lua) | KeepBug, from Keepbag and Keepnet, same author; their CREDITS.md has what those learned from LibDBIcon and LibDataBroker | MIT |
 | Window look, test stand-in for the game, install, release and icon tools | KeepBug, same author | MIT |
+| Which talents give a stacking buff or a proc (looked up for Rules.lua) | [talentsforever.com](https://talentsforever.com) | CC BY 4.0 |
 | Spell lengths in Data.lua | Forever's own tables through wago.tools | game data |
 
 ## Tylesser - Proc Glow licence
