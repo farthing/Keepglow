@@ -1,0 +1,38 @@
+# Publishing on CurseForge
+
+Keepnet's and Keepbag's `PUBLISHING.md` (https://github.com/farthing/Keepnet, https://github.com/farthing/Keepbag)
+have the site's quirks and how its forms are filled in. Only what is Keepglow's own is written here.
+
+## 0.5.0, the first version (2026-12-26)
+
+The owner: "push keepglow as a standalone to curse. keepui needs more work", then "yes make the git public, issues go
+to the same place as all others".
+
+- **Checked first:** every tracked file and all commits for the email, home network addresses, Windows paths and
+  character, realm and guild names: nothing found. Commits carry the no-reply identity.
+- **GitHub:** https://github.com/farthing/Keepglow, PUBLIC, with its whole history (8 commits then) and tags.
+- **CurseForge project 1904463**, slug `keepglow` (https://www.curseforge.com/wow/addons/keepglow, not visible to
+  others until a moderator approves it): logo `media/logo.png`, main category Action Bars plus Buffs & Debuffs,
+  comments OFF, MIT, distribution to third-party apps allowed (as Keepnet).
+- **Summary:** "Lights up your Bartender4 buttons when an ability is ready, a proc is up or your stacks are full, with
+  timer rings around them."
+- **Description** from `media/curseforge-description.html`: the editor's text matched the file's by checksum (3196
+  characters without tags and spaces). The wording is mine, not read by the owner before it went up.
+- **First file "Keepglow 0.5.0"** (`dist/Keepglow-0.5.0.zip`, 15 files, 60 KB): release, WoW Forever 1.60.1,
+  published automatically once approved, **Bartender4 (13501) as a required dependency**, changelog from
+  `media/curseforge-changelog.html`. "File uploaded successfully", one copy in the list.
+  **Next: `release.py --notes --since 0.5.0`.**
+- **Source tab:** GitHub, `farthing/Keepglow`, saved.
+- **Issues:** external, https://github.com/farthing/Keepglow/issues, NOT SET YET. The legacy page
+  (`legacy.curseforge.com/wow/addons/keepglow/settings/issues`) answered "Forbidden" three times in the first minutes, while
+  Keepbag's opened; the new site's Issues tab can't be used before approval. Set it once approved. The description links the issues page meanwhile.
+- `## X-Curse-Project-ID: 1904463` went into the TOC after 0.5.0 was built, so the first zip lacks it.
+- **Not tried in the game when it went up:** 0.5.0 with Bartender4 itself, and every other class's procs (the
+  description and changelog say the second).
+- **No pictures yet.** Any picture has its version numbers blurred.
+
+### New about the site
+
+- Text left in the game version box's filter (after ticking 1.60.1) and then Add File: nothing was uploaded and no
+  message was seen. With the filter cleared (Backspace) it went up at once. Look for the green message, then the list.
+- The site also lists 1.60.2 for Forever; the TOC says 1.60.1 (16001), so only that was ticked.

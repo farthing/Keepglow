@@ -1,8 +1,8 @@
 # Keepglow devlog
 
 ## RESUME HERE
-2026-12-26: getting ready for CurseForge ("push keepglow as a standalone to curse. keepui needs more work"). Ready: README, release tool
-(`py -3 tools\release.py`), logo, description and first changelog (media\*.html), GitHub issue forms. The project on the site is not made yet.
+2026-12-26: 0.5.0 is on CurseForge ("push keepglow as a standalone to curse. keepui needs more work"), project 1904463, waiting for a
+moderator; the GitHub repo is public. How and what: PUBLISHING.md. No pictures there yet. KeepUI stays private.
 Not tried in the game: 0.5.0 with Bartender4 itself (the seal glow was tried, not said through which addon), every other class's procs.
 
 0.5.0 (2026-12-26): every buff rule uses the game's counting in a fight (Glow.Stacks), and new rules. Offline tests only; each
