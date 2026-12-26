@@ -2,8 +2,8 @@
 
 ## RESUME HERE
 2026-12-26: 0.5.0 is on CurseForge ("push keepglow as a standalone to curse. keepui needs more work"), project 1904463, waiting for a
-moderator; the GitHub repo is public. How and what: PUBLISHING.md. No pictures there yet. KeepUI stays private.
-Not tried in the game: 0.5.0 with Bartender4 itself (the seal glow was tried, not said through which addon), every other class's procs.
+moderator; the GitHub repo is public. How and what: PUBLISHING.md. Three pictures are up. KeepUI stays private.
+Seen in the game: the test button on Bartender4's own buttons (mage, 0.5.0). Not tried: every other class's real procs.
 
 0.5.0 (2026-12-26): every buff rule uses the game's counting in a fight (Glow.Stacks), and new rules. Offline tests only; each
 class's rules need someone playing that class.

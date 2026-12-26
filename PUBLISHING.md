@@ -27,9 +27,13 @@ to the same place as all others".
   (`legacy.curseforge.com/wow/addons/keepglow/settings/issues`) answered "Forbidden" three times in the first minutes, while
   Keepbag's opened; the new site's Issues tab can't be used before approval. Set it once approved. The description links the issues page meanwhile.
 - `## X-Curse-Project-ID: 1904463` went into the TOC after 0.5.0 was built, so the first zip lacks it.
-- **Not tried in the game when it went up:** 0.5.0 with Bartender4 itself, and every other class's procs (the
+- **Not tried in the game when it went up:** every other class's procs. (0.5.0 on Bartender4's own buttons was seen the same
+  day, on a mage: the test button lit them all and they went dark again.) (the
   description and changelog say the second).
-- **No pictures yet.** Any picture has its version numbers blurred.
+- **Gallery** (2026-12-26, the owner lit the bars "for the screenshot"): `media/screens` 01 to 03, all featured: the glow close
+  up (a crop at three times the size), the options, all the bars. Cut from captures of the game's own window with nothing but
+  the buttons and Keepglow's window in them (no names, chat or version numbers). "Test on my bars" starts with a white flash:
+  take the picture two seconds or more after pressing it.
 
 ### New about the site
 
