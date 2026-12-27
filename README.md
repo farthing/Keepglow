@@ -24,4 +24,10 @@ still shows its full time, and they clear when you change target.
 It works with Bartender4's buttons only. It does not have Bartender4Enhancer's button skin, flyouts, cooldown
 greying or spoken alerts.
 
+## Also by me
+
+- [Keepnet](https://github.com/farthing/Keepnet): fishing with one key, a live panel and a history of every session.
+- [Keepbag](https://github.com/farthing/Keepbag): all your bags in one window, with bank and guild bank windows you can look into anywhere.
+- [KeepBug](https://github.com/farthing/KeepBug): catches the errors of your addons and lists them, ready to copy for a report.
+
 MIT licence. Credits in CREDITS.md.

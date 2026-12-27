@@ -34,6 +34,8 @@ to the same place as all others".
   the buttons and Keepglow's window in them (no names, chat or version numbers). "Test on my bars" starts with a white flash:
   take the picture two seconds or more after pressing it.
 
+- **2026-12-27: "Also by me"** on the CurseForge page and in the README also names KeepBug now. Read back after a reload.
+
 ### New about the site
 
 - Text left in the game version box's filter (after ticking 1.60.1) and then Add File: nothing was uploaded and no
