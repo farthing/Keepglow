@@ -175,8 +175,18 @@ local function Watch(button, id)
     local info = ns.Ask(C_Spell.GetSpellCooldown, id)
     local active = type(info) == "table" and info.isActive == true
     if active and info.isOnGCD ~= true then
-        -- (for a moment after the end the game may still say it runs: not a second time)
-        if not state.cooling and GetTime() - state.flashed < 1 then return end
+        -- (for a moment after the end the game may still say it runs: not a second time. It may as well
+        -- have been pressed again at once: so another look when that moment is over)
+        if not state.cooling and GetTime() - state.flashed < 1 then
+            if not state.again then
+                state.again = true
+                C_Timer.After(1.05, function()
+                    state.again = false
+                    Engine.Queue()
+                end)
+            end
+            return
+        end
         local object = ns.Ask(C_Spell.GetSpellCooldownDuration, id, true)
         state.cooling = true
         if object then pcall(state.clock.SetCooldownFromDurationObject, state.clock, object) end
@@ -187,10 +197,17 @@ end
 
 local testing = 0
 local wake = 0
+local wasHidden = false
 
 function Engine.Update()
     local db = ns.DB()
     if not db or not Engine.running then return end
+    -- (buffs can be read again, which may be later than the end of the fight, as after a boss or a
+    -- match: what came and went meanwhile was told to nobody)
+    local hidden = Timers.Hidden()
+    if wasHidden and not hidden then Timers.Update() end
+    wasHidden = hidden
+    local problem = Glow.stackProblem
     local now = GetTime()
     local casting, from, length = Timers.Casting()
     for _, button in ipairs(ns.Buttons()) do
@@ -206,6 +223,8 @@ function Engine.Update()
         WatchStacks(button, id, slot)
         if id then DrawRing(button, id, casting, from, length) else Rings.Hide(button) end
     end
+    -- (the game's own frames couldn't be made just now: another look, for the ways without them)
+    if Glow.stackProblem ~= problem then Engine.Queue() end
     local wait = Timers.NextEnd()
     if wait and (wake <= now or now + wait < wake - 0.05) then
         wake = now + wait
@@ -287,8 +306,11 @@ function Engine.Start()
     end
     events:RegisterUnitEvent("UNIT_AURA", "player", "target")
     events:RegisterUnitEvent("UNIT_HEALTH", "target")
+    -- (guarded: a client that doesn't know this one must not keep the rest from starting)
+    pcall(events.RegisterEvent, events, "ADDON_RESTRICTION_STATE_CHANGED")
     local lib = ns.Library()
     if lib and lib.RegisterCallback then lib.RegisterCallback(Engine, "OnButtonUpdate", Engine.Queue) end
+    wasHidden = Timers.Hidden()
     Timers.Update()
     Engine.Queue()
 end

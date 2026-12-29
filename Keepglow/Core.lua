@@ -17,7 +17,7 @@ local function Fill(into, from)
         if type(value) == "table" then
             if type(into[key]) ~= "table" then into[key] = {} end
             Fill(into[key], value)
-        elseif into[key] == nil then
+        elseif type(into[key]) ~= type(value) then
             into[key] = value
         end
     end
@@ -26,6 +26,9 @@ end
 function ns.LoadSettings()
     if type(KeepglowDB) ~= "table" then KeepglowDB = {} end
     Fill(KeepglowDB, ns.DEFAULTS)
+    -- (the window's size: only one the mouse can give it)
+    local scale = tonumber(KeepglowDB.scale)
+    KeepglowDB.scale = scale and math.max(0.6, math.min(1.6, scale)) or nil
 end
 
 -- In a fight Forever hides some answers ("secret" values): testing or comparing one is an

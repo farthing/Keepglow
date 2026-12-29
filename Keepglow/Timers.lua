@@ -100,6 +100,12 @@ function Timers.Cast(id)
     if harmful and not UnitExists("target") then return end
     local now, length = GetTime(), Timers.seen[id] or known[1]
     Put(harmful and Timers.debuffs or Timers.buffs, id, name, now, length, nil, now + (known[2] == "g" and length or 1))
+    -- (then the game's list is looked at, when it can be read: a resisted debuff, or a buff cast on
+    -- somebody else, is told to nobody)
+    C_Timer.After(1.05, function()
+        Timers.Update()
+        ns.Engine.Queue()
+    end)
 end
 
 local function Find(list, id)

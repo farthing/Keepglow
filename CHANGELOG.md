@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+- A ring no longer stays for its full time when a debuff was resisted, or a buff was cast on somebody else.
+- After a boss or a PvP match, glows and rings are right as soon as the game shows buffs to addons again.
+- The flash at the end of a cooldown is no longer skipped when the spell is pressed again at once.
+- A damaged saved file no longer keeps the options window from opening.
+
 ## 0.5.0
 - In a fight, procs are now lit by the game itself, from the real buff, instead of a guess from the cast time: Maelstrom
   Weapon (5), Heating Up (3), Missile Barrage, Fingers of Frost, Eclipse, Shadow Trance, Decimation, Infusion of Light.
