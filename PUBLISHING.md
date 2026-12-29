@@ -3,6 +3,14 @@
 Keepnet's and Keepbag's `PUBLISHING.md` (https://github.com/farthing/Keepnet, https://github.com/farthing/Keepbag)
 have the site's quirks and how its forms are filled in. Only what is Keepglow's own is written here.
 
+## 0.5.1 (2026-12-30)
+
+The owner: "push it all up please". GitHub (main, tag v0.5.1) and CurseForge: "Keepglow 0.5.1", release, 1.60.1 only, published
+automatically once approved. 0.5.0 had been approved by then. **Next: `release.py --notes --since 0.5.1`.**
+
+- **Bartender4 as a required dependency was NOT on 0.5.0** when looked at, whatever is written below, so the form had nothing to copy.
+  Added to 0.5.1 on its edit page after the upload, saved, and read back after a reload. **Check the relations before every submit.**
+
 ## 0.5.0, the first version (2026-12-26)
 
 The owner: "push keepglow as a standalone to curse. keepui needs more work", then "yes make the git public, issues go

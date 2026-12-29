@@ -1,7 +1,7 @@
 # Keepglow devlog
 
 ## RESUME HERE
-0.5.1 (2026-12-30): what fuzzing found (tests\fuzz.py; each find in tests\test_fuzz_finds.lua). NOT pushed, not uploaded: waits for the owner's word. Not tried
+0.5.1 (2026-12-30): what fuzzing found (tests\fuzz.py; each find in tests\test_fuzz_finds.lua). On GitHub and CurseForge the same day (PUBLISHING.md). Not tried
 in the game. New event ADDON_RESTRICTION_STATE_CHANGED, registered in a pcall. Synced to KeepUI_Glow (KeepUI 0.16.3).
 
 2026-12-26: 0.5.0 is on CurseForge ("push keepglow as a standalone to curse. keepui needs more work"), project 1904463, waiting for a
