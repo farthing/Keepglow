@@ -33,7 +33,7 @@ to the same place as all others".
 - **Source tab:** GitHub, `farthing/Keepglow`, saved.
 - **Issues:** external, https://github.com/farthing/Keepglow/issues, NOT SET YET. The legacy page
   (`legacy.curseforge.com/wow/addons/keepglow/settings/issues`) answered "Forbidden" three times in the first minutes, while
-  Keepbag's opened; the new site's Issues tab can't be used before approval. Set it once approved. The description links the issues page meanwhile.
+  Keepbag's opened; the new site's Issues tab can't be used before approval. The project is approved (the public page opens, 2027-01-01) but has no Issues tab yet: still to be set, by the owner. The description links the issues page meanwhile.
 - `## X-Curse-Project-ID: 1904463` went into the TOC after 0.5.0 was built, so the first zip lacks it.
 - **Not tried in the game when it went up:** every other class's procs (the description and changelog say so). (0.5.0 on Bartender4's own buttons was seen the same
   day, on a mage: the test button lit them all and they went dark again.)
