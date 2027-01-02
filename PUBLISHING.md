@@ -3,6 +3,22 @@
 Keepnet's and Keepbag's `PUBLISHING.md` (https://github.com/farthing/Keepnet, https://github.com/farthing/Keepbag)
 have the site's quirks and how its forms are filled in. Only what is Keepglow's own is written here.
 
+## Comments switched on (2027-01-03)
+
+The owner, after a comment of their own on another addon's page got that addon's fault found: "maybe turn on comments in
+curseforge for all addons", and "go ahead please" once told that it reverses the GitHub-only rule.
+
+- **"Allow Comments" is ticked** (General tab) on all four projects: Keepnet, Keepbag, KeepBug and Keepglow. Read back
+  after a reload; "Unlisted project" is unticked on each.
+- **Description:** one paragraph added under "Found a problem? Got an idea?": "Comments are open on this page as well, for questions and feedback. Bugs are better as a GitHub issue, so they don't get lost." Typed into the editor
+  by hand (a click at the end of the paragraph, End, Enter, then the text): Save was enabled at once, "Changes saved
+  successfully", read back after a reload. `media/curseforge-description.html` has the same line.
+- Bugs still go to GitHub issues. A new comment shows under the bell in the authors console. The public pages stood behind
+  Cloudflare's "verify you are human" check that day, which the automated browser can't pass: the owner does that.
+- **Learned about the site:** the browser window changed size between two rounds of clicks, and clicks by position then
+  landed on "Unlisted project" instead of "Allow Comments". Nothing was saved (the Save click missed as well). Click a
+  tick box from a fresh picture or by its ref, and look at the form before Save.
+
 ## 0.5.1 (2026-12-30)
 
 The owner: "push it all up please". GitHub (main, tag v0.5.1) and CurseForge: "Keepglow 0.5.1", release, 1.60.1 only, published
@@ -21,7 +37,7 @@ to the same place as all others".
 - **GitHub:** https://github.com/farthing/Keepglow, PUBLIC, with its whole history (8 commits then) and tags.
 - **CurseForge project 1904463**, slug `keepglow` (https://www.curseforge.com/wow/addons/keepglow, not visible to
   others until a moderator approves it): logo `media/logo.png`, main category Action Bars plus Buffs & Debuffs,
-  comments OFF, MIT, distribution to third-party apps allowed (as Keepnet).
+  comments OFF (on since 2027-01-03), MIT, distribution to third-party apps allowed (as Keepnet).
 - **Summary:** "Lights up your Bartender4 buttons when an ability is ready, a proc is up or your stacks are full, with
   timer rings around them."
 - **Description** from `media/curseforge-description.html`: the editor's text matched the file's by checksum (3196
